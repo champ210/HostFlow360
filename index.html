@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostflow | Conciergerie Airbnb Premium & Gestion Locative</title>
+    <meta name="description" content="Maximisez vos revenus locatifs sans effort. Hostflow gère votre bien de A à Z : création d'annonce, ménage, accueil et optimisation des prix (Yield Management).">
+    <meta name="keywords" content="Airbnb, conciergerie, gestion locative, yield management, location courte durée">
+    <meta name="author" content="Hostflow">
+    
+    <!-- Tailwind CSS (Via CDN pour fonctionnement immédiat sans installation) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuration Tailwind pour la charte graphique Hostflow -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0F172A',   /* Bleu Nuit Profond (Confiance) */
+                            primary: '#1E293B', /* Gris Bleu Soutenu */
+                            gold: '#D4AF37',    /* Or Mat (Luxe/Accent) */
+                            goldlight: '#F3E5AB',
+                            light: '#F8FAFC'    /* Blanc cassé (Fond) */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-in',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                        'pulse-gold': 'pulseGold 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-slow': 'bounceSlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseGold: {
+                            '0%': { boxShadow: '0 0 0 0 rgba(212, 175, 55, 0.4)' },
+                            '70%': { boxShadow: '0 0 0 10px rgba(212, 175, 55, 0)' },
+                            '100%': { boxShadow: '0 0 0 0 rgba(212, 175, 55, 0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        bounceSlow: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, h4, h5 { font-family: 'Playfair Display', serif; }
+        
+        /* Smooth scrolling behavior */
+        html { scroll-behavior: smooth; }
+        
+        /* Enhanced animations */
+        .animate-fade-in { animation: fadeIn 0.8s ease-in; }
+        .animate-slide-up { animation: slideUp 0.8s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        /* Gradient text effect */
+        .gradient-text {
+            background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition-property: background-color, border-color, color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 200ms;
+        }
+        
+        /* Scroll animations */
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .scroll-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        /* Better focus states for accessibility */
+        button:focus, a:focus, input:focus, select:focus {
+            outline: 2px solid #D4AF37;
+            outline-offset: 2px;
+        }
+        
+        /* Smooth hover effects */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Loading animation */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .shimmer {
+            animation: shimmer 2s infinite;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+        }
+    </style>
+</head>
+<body class="bg-brand-light text-slate-800 antialiased">
+
+    <!-- NAVIGATION (Sticky Header) -->
+    <header class="fixed w-full z-50 bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer hover:opacity-80 transition" onclick="window.scrollTo(0,0)">
+                    <span class="text-3xl font-bold text-brand-dark tracking-tight">Host<span class="text-brand-gold">flow</span>.</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#solution" class="text-sm font-medium text-slate-600 hover:text-brand-gold transition relative group">
+                        Notre Solution
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#design" class="text-sm font-medium text-slate-600 hover:text-brand-gold transition relative group">
+                        Design d'intérieur
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#tarifs" class="text-sm font-medium text-slate-600 hover:text-brand-gold transition relative group">
+                        Tarifs
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#testimonials" class="text-sm font-medium text-slate-600 hover:text-brand-gold transition relative group">
+                        Témoignages
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    <a href="#faq" class="text-sm font-medium text-slate-600 hover:text-brand-gold transition relative group">
+                        FAQ
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold group-hover:w-full transition-all duration-300"></span>
+                    </a>
+                    
+                    <!-- CTA Header -->
+                    <a href="#simulation" class="bg-brand-dark text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                        Estimer mes revenus
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand-dark focus:outline-none" aria-label="Toggle menu">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full">
+            <div class="px-4 pt-2 pb-6 space-y-2 shadow-lg">
+                <a href="#solution" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-gray-50 rounded-md">Notre Solution</a>
+                <a href="#design" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-gray-50 rounded-md">Design d'intérieur</a>
+                <a href="#tarifs" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-gray-50 rounded-md">Tarifs</a>
+                <a href="#testimonials" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-gray-50 rounded-md">Témoignages</a>
+                <a href="#faq" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-gray-50 rounded-md">FAQ</a>
+                <a href="#simulation" class="block mt-4 text-center w-full bg-brand-gold text-white px-3 py-3 font-bold rounded-md">Estimer mes revenus</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1600596542815-e32c8ec2205a?q=80&w=2070&auto=format&fit=crop" alt="Intérieur luxe" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-dark/95 to-brand-dark/70"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-12">
+            <!-- Text Content -->
+            <div class="lg:w-1/2 text-white animate-fade-in">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-gold/20 border border-brand-gold/30 text-brand-goldlight text-sm font-medium mb-6 animate-slide-up">
+                    <i class="ph-fill ph-star"></i> Conciergerie Premium #1
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-slide-up" style="animation-delay: 0.1s;">
+                    Transformez votre bien en <span class="gradient-text italic">revenu passif</span>, sans lever le petit doigt.
+                </h1>
+                <p class="text-lg text-gray-300 mb-8 max-w-lg leading-relaxed animate-slide-up" style="animation-delay: 0.2s;">
+                    Hostflow optimise la rentabilité de votre investissement grâce à la data et offre une expérience 5 étoiles à vos voyageurs. Transparence totale, sérénité absolue.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 animate-slide-up" style="animation-delay: 0.3s;">
+                    <a href="#simulation" class="bg-brand-gold text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-600 transition shadow-lg text-center animate-pulse-gold transform hover:scale-105">
+                        Calculer ma rentabilité
+                    </a>
+                    <a href="#solution" class="px-8 py-4 rounded-lg font-semibold text-white border border-white/30 hover:bg-white/10 transition text-center flex items-center justify-center gap-2 group">
+                        <i class="ph ph-play-circle text-xl group-hover:scale-110 transition"></i> Découvrir le concept
+                    </a>
+                </div>
+                
+                <!-- Social Proof Hero -->
+                <div class="mt-10 flex items-center gap-6 text-sm text-gray-300 animate-slide-up" style="animation-delay: 0.4s;">
+                    <div class="flex items-center gap-2">
+                        <div class="flex text-brand-gold">
+                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                        </div>
+                        <span>4.9/5 Moyenne</span>
+                    </div>
+                    <div class="h-4 w-px bg-gray-600"></div>
+                    <div>Badge <strong>Superhost</strong> Garanti</div>
+                </div>
+            </div>
+
+            <!-- Floating Simulator Card (Lead Magnet) -->
+            <div class="lg:w-1/2 w-full" id="simulation">
+                <div class="bg-white rounded-2xl shadow-2xl p-8 border-t-4 border-brand-gold transform transition hover:scale-[1.01] card-hover animate-float">
+                    <h3 class="text-2xl font-bold text-brand-dark mb-2">Simulateur de revenus</h3>
+                    <p class="text-slate-500 mb-6 text-sm">Obtenez une estimation gratuite basée sur l'IA et le marché local.</p>
+                    
+                    <form id="estimation-form" onsubmit="handleSimulation(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Adresse du bien</label>
+                            <div class="relative">
+                                <i class="ph ph-map-pin absolute left-3 top-3.5 text-slate-400"></i>
+                                <input type="text" name="address" placeholder="Ex: 15 rue du Commerce, Paris" required 
+                                    class="w-full pl-10 pr-4 py-3 rounded-lg border border-slate-200 focus:border-brand-dark focus:ring-2 focus:ring-brand-dark/20 outline-none transition">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Type</label>
+                                <select name="property_type" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-dark outline-none bg-white">
+                                    <option value="appartement">Appartement</option>
+                                    <option value="maison">Maison / Villa</option>
+                                    <option value="loft">Loft</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Chambres</label>
+                                <input type="number" name="bedrooms" min="1" value="1" 
+                                    class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-dark outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Email (pour recevoir l'étude)</label>
+                            <input type="email" name="email" placeholder="pierre@exemple.com" required 
+                                class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-dark focus:ring-2 focus:ring-brand-dark/20 outline-none">
+                        </div>
+
+                        <button type="submit" class="group w-full bg-brand-dark text-white px-6 py-3 rounded-lg font-bold text-lg hover:bg-slate-800 transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                            <span id="btn-text">Obtenir mon étude</span>
+                            <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition" id="btn-icon"></i>
+                        </button>
+                        <p class="text-xs text-center text-slate-400 mt-2"><i class="ph-fill ph-lock-key"></i> Vos données sont confidentielles. Sans engagement.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST BANNER -->
+    <div class="bg-white border-b border-gray-100 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-sm font-semibold text-slate-400 uppercase tracking-widest mb-6">Ils nous font confiance</p>
+            <div class="flex justify-center items-center gap-12 md:gap-24 opacity-70 grayscale hover:grayscale-0 transition-all duration-500 flex-wrap">
+                <!-- Airbnb Logo -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg" alt="Airbnb" class="h-8 md:h-10 hover:opacity-100 opacity-70 transition">
+                <!-- Booking.com Logo -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Booking.com_logo.svg/2560px-Booking.com_logo.svg.png" alt="Booking.com" class="h-6 md:h-8 hover:opacity-100 opacity-70 transition">
+                <!-- Expedia Logo -->
+                <svg class="h-6 md:h-8 w-auto hover:opacity-100 opacity-70 transition" viewBox="0 0 100 25" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Expedia Logo">
+                    <rect width="100" height="25" fill="white"/>
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6.00282 23.3615L17.7088 1.48828H23.5857L11.8817 23.3615H6.00282ZM30.9576 1.48828H44.1166L33.7431 23.3615H20.5841L30.9576 1.48828ZM50.627 1.48828H63.786L53.4125 23.3615H40.2535L50.627 1.48828ZM70.2974 1.48828H83.4564L73.0829 23.3615H59.9239L70.2974 1.48828ZM90.2941 1.48828H96.1666L84.4606 23.3615H78.5837L90.2941 1.48828Z" fill="#323232"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS SECTION (NEW) -->
+    <section class="bg-brand-dark text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center scroll-animate">
+                    <div class="text-4xl md:text-5xl font-bold text-brand-gold mb-2 counter" data-target="500">0</div>
+                    <p class="text-gray-300">Propriétés gérées</p>
+                </div>
+                <div class="text-center scroll-animate">
+                    <div class="text-4xl md:text-5xl font-bold text-brand-gold mb-2 counter" data-target="2500">0</div>
+                    <p class="text-gray-300">Voyageurs satisfaits</p>
+                </div>
+                <div class="text-center scroll-animate">
+                    <div class="text-4xl md:text-5xl font-bold text-brand-gold mb-2">+30%</div>
+                    <p class="text-gray-300">Revenus augmentés</p>
+                </div>
+                <div class="text-center scroll-animate">
+                    <div class="text-4xl md:text-5xl font-bold text-brand-gold mb-2">4.9/5</div>
+                    <p class="text-gray-300">Note moyenne</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES (NOTRE SOLUTION) -->
+    <section id="solution" class="py-24 bg-brand-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-bold text-brand-dark mb-4">Une gestion locative sans compromis</h2>
+                <p class="text-lg text-slate-600">Nous avons repensé la conciergerie pour servir un seul objectif : votre tranquillité d'esprit tout en maximisant vos revenus.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition duration-300 card-hover scroll-animate">
+                    <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mb-6 text-brand-dark">
+                        <i class="ph-fill ph-trend-up text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-brand-dark mb-3">Yield Management Actif</h3>
+                    <p class="text-slate-600 leading-relaxed">Nous n'attendons pas les réservations, nous allons les chercher. Nos algorithmes ajustent vos prix quotidiennement pour battre le marché.</p>
+                    <ul class="mt-4 space-y-2">
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> +30% de revenus moyens</li>
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> Taux d'occupation optimisé</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition duration-300 card-hover scroll-animate relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-brand-gold text-white text-xs font-bold px-3 py-1 rounded-bl-lg">POPULAIRE</div>
+                    <div class="w-14 h-14 bg-yellow-50 rounded-xl flex items-center justify-center mb-6 text-brand-gold">
+                        <i class="ph-fill ph-hand-soap text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-brand-dark mb-3">Intendance 5 Étoiles</h3>
+                    <p class="text-slate-600 leading-relaxed">Ménage professionnel, linge de qualité hôtelière blanchi à haute température, maintenance réactive. Votre bien reste impeccable.</p>
+                    <ul class="mt-4 space-y-2">
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> Contrôle qualité photo</li>
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> Maintenance 24/7</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition duration-300 card-hover scroll-animate">
+                    <div class="w-14 h-14 bg-green-50 rounded-xl flex items-center justify-center mb-6 text-green-600">
+                        <i class="ph-fill ph-chart-pie-slice text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-brand-dark mb-3">Transparence Totale</h3>
+                    <p class="text-slate-600 leading-relaxed">Suivez vos performances en temps réel via votre espace propriétaire. Pas de frais cachés, pas de mauvaises surprises.</p>
+                    <ul class="mt-4 space-y-2">
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> Tableau de bord live</li>
+                        <li class="flex items-center text-sm font-medium text-slate-600"><i class="ph-bold ph-check text-brand-gold mr-2"></i> Facturation claire</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DESIGN D'INTERIEUR (NEW SECTION) -->
+    <section id="design" class="py-24 bg-white border-t border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-bold text-brand-dark mb-4">L'art de sublimer votre bien</h2>
+                <p class="text-lg text-slate-600">Un design d'intérieur professionnel et un aménagement soigné sont essentiels pour maximiser le taux de réservation et le prix moyen de vos nuitées.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card Design 1 -->
+                <div class="p-6 rounded-xl border border-brand-gold/20 bg-brand-light/50 text-center card-hover scroll-animate hover:border-brand-gold/50 hover:bg-brand-light/80">
+                    <i class="ph-fill ph-camera text-4xl text-brand-gold mb-4"></i>
+                    <h3 class="text-xl font-bold text-brand-dark mb-2">Home Staging & Photos</h3>
+                    <p class="text-slate-600 text-sm">Mise en scène optimale et séance photo professionnelle pour garantir la première impression et augmenter le taux de clics de 40%.</p>
+                </div>
+
+                <!-- Card Design 2 -->
+                <div class="p-6 rounded-xl border border-brand-gold/20 bg-brand-light/50 text-center card-hover scroll-animate hover:border-brand-gold/50 hover:bg-brand-light/80">
+                    <i class="ph-fill ph-ruler-square text-4xl text-brand-gold mb-4"></i>
+                    <h3 class="text-xl font-bold text-brand-dark mb-2">Aménagement Fonctionnel</h3>
+                    <p class="text-slate-600 text-sm">Réorganisation des espaces pour le confort des voyageurs et l'efficacité de l'intendance, du salon à la cuisine.</p>
+                </div>
+
+                <!-- Card Design 3 -->
+                <div class="p-6 rounded-xl border border-brand-gold/20 bg-brand-light/50 text-center card-hover scroll-animate hover:border-brand-gold/50 hover:bg-brand-light/80">
+                    <i class="ph-fill ph-palette text-4xl text-brand-gold mb-4"></i>
+                    <h3 class="text-xl font-bold text-brand-dark mb-2">Sélection de Mobilier Durable</h3>
+                    <p class="text-slate-600 text-sm">Conseil et achat de mobilier résistant et esthétique, adapté à la location courte durée pour minimiser les coûts de remplacement.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-16 scroll-animate">
+                <a href="#simulation" class="bg-brand-gold text-white px-8 py-3 rounded-lg font-semibold hover:bg-yellow-600 transition shadow-md transform hover:scale-105">
+                    Découvrez notre offre Design
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION (NEW) -->
+    <section id="testimonials" class="py-24 bg-brand-dark text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Ce que disent nos clients</h2>
+                <p class="text-lg text-gray-300">Découvrez comment Hostflow a transformé la gestion immobilière de nos propriétaires.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-8 card-hover scroll-animate">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Hostflow a augmenté mes revenus de 35% en 3 mois. L'équipe est réactive et professionnelle. Je recommande vivement !"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-brand-gold rounded-full flex items-center justify-center text-brand-dark font-bold">MP</div>
+                        <div>
+                            <p class="font-semibold">Marie Poulain</p>
+                            <p class="text-sm text-gray-400">Propriétaire, Paris 6e</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-8 card-hover scroll-animate">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Plus besoin de gérer les réservations, le ménage ou les réclamations. Hostflow s'occupe de tout. Enfin de la tranquillité !"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-brand-gold rounded-full flex items-center justify-center text-brand-dark font-bold">JD</div>
+                        <div>
+                            <p class="font-semibold">Jean Dupont</p>
+                            <p class="text-sm text-gray-400">Investisseur, Lyon</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-slate-800/50 border border-slate-700 rounded-xl p-8 card-hover scroll-animate">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                        <i class="ph-fill ph-star text-brand-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"L'algorithme de pricing est incroyable. Mes prix s'ajustent automatiquement selon la demande. ROI impressionnant !"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-brand-gold rounded-full flex items-center justify-center text-brand-dark font-bold">SL</div>
+                        <div>
+                            <p class="font-semibold">Sophie Laurent</p>
+                            <p class="text-sm text-gray-400">Propriétaire, Marseille</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- PRICING (TARIFS) -->
+    <section id="tarifs" class="py-24 bg-brand-light relative">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-16 scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-bold text-brand-dark mb-4">Une tarification gagnant-gagnant</h2>
+                <p class="text-lg text-slate-600">Nous ne gagnons de l'argent que si vous en gagnez. Notre modèle à la commission est conçu pour aligner nos intérêts.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row text-brand-dark card-hover scroll-animate">
+                <!-- Left Side: Included -->
+                <div class="p-10 md:w-2/3">
+                    <h3 class="text-2xl font-bold mb-2">Gestion Complète</h3>
+                    <p class="text-slate-500 mb-6">Tout inclus, sans engagement de durée.</p>
+                    
+                    <div class="text-5xl font-bold text-brand-dark mb-1">20% <span class="text-lg font-normal text-slate-500">TTC</span></div>
+                    <p class="text-sm text-slate-400 mb-8">Sur les revenus générés (loyers)</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Création d'annonce & Photos</div>
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Optimisation des prix (Yield)</div>
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Communication Voyageurs</div>
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Gestion des litiges / Caution</div>
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Coordination Ménage</div>
+                        <div class="flex items-center text-sm font-medium"><i class="ph-fill ph-check-circle text-green-500 mr-2 text-lg"></i> Espace Propriétaire</div>
+                    </div>
+                </div>
+
+                <!-- Right Side: The Math -->
+                <div class="bg-slate-50 p-10 md:w-1/3 flex flex-col justify-center border-l border-gray-100">
+                    <h4 class="font-bold text-brand-dark mb-4">Pourquoi c'est rentable ?</h4>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Revenu moyen sans Hostflow</span>
+                            <span class="font-semibold">1000€</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Avec Hostflow (+30%)</span>
+                            <span class="font-semibold text-green-600">1300€</span>
+                        </div>
+                        <div class="border-t border-slate-200 my-2"></div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Commission (20%)</span>
+                            <span class="text-red-400">-260€</span>
+                        </div>
+                        <div class="bg-brand-dark text-white p-3 rounded-lg flex justify-between items-center mt-2 shadow-lg">
+                            <span class="font-bold">Net perçu</span>
+                            <span class="font-bold text-lg">1040€</span>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 mt-2">Vous gagnez plus, en ne faisant rien.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-center text-slate-600 mt-8 text-sm">* Les frais de ménage sont payés directement par les voyageurs en supplément.</p>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section id="faq" class="py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-brand-dark mb-10 text-center scroll-animate">Questions Fréquentes</h2>
+            
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="bg-brand-light rounded-lg shadow-sm border border-gray-100 overflow-hidden scroll-animate">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition duration-150 cursor-pointer" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-brand-dark">Puis-je occuper mon logement quand je le souhaite ?</span>
+                        <i class="ph-bold ph-plus text-brand-gold transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-slate-600 text-sm border-t border-gray-50 pt-3">
+                        Absolument. Vous gardez un contrôle total sur votre calendrier via votre espace propriétaire. Bloquez les dates pour vous ou vos amis en un clic.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-brand-light rounded-lg shadow-sm border border-gray-100 overflow-hidden scroll-animate">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition duration-150 cursor-pointer" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-brand-dark">Comment sont sélectionnés les voyageurs ?</span>
+                        <i class="ph-bold ph-plus text-brand-gold transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-slate-600 text-sm border-t border-gray-50 pt-3">
+                        Nous filtrons rigoureusement les profils : identité vérifiée, avis positifs antérieurs, et motif du séjour. Nous privilégions la sécurité de votre bien à un remplissage à tout prix.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-brand-light rounded-lg shadow-sm border border-gray-100 overflow-hidden scroll-animate">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition duration-150 cursor-pointer" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-brand-dark">Que se passe-t-il en cas de dégradation ?</span>
+                        <i class="ph-bold ph-plus text-brand-gold transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-slate-600 text-sm border-t border-gray-50 pt-3">
+                        Nous gérons les demandes de dédommagement via la plateforme de réservation (ex: AirCover d'Airbnb). Nous conseillons également une assurance PNO spécifique pour une couverture maximale.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="bg-brand-light rounded-lg shadow-sm border border-gray-100 overflow-hidden scroll-animate">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition duration-150 cursor-pointer" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-brand-dark">Quel est le délai avant de voir des résultats ?</span>
+                        <i class="ph-bold ph-plus text-brand-gold transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-slate-600 text-sm border-t border-gray-50 pt-3">
+                        Les premiers résultats sont visibles en 2-3 semaines. L'algorithme de pricing commence à optimiser immédiatement, et vous verrez une augmentation progressive du taux d'occupation et des revenus.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="bg-brand-light rounded-lg shadow-sm border border-gray-100 overflow-hidden scroll-animate">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none hover:bg-gray-50 transition duration-150 cursor-pointer" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-brand-dark">Puis-je résilier mon contrat à tout moment ?</span>
+                        <i class="ph-bold ph-plus text-brand-gold transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-slate-600 text-sm border-t border-gray-50 pt-3">
+                        Oui, sans engagement de durée. Vous pouvez résilier à tout moment avec un préavis de 30 jours. Aucune pénalité, aucun frais caché.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION (NEW) -->
+    <section class="py-16 bg-gradient-to-r from-brand-dark to-brand-primary text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center scroll-animate">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6">Prêt à maximiser vos revenus ?</h2>
+            <p class="text-lg text-gray-300 mb-8">Rejoignez les 500+ propriétaires qui font confiance à Hostflow pour gérer leur patrimoine immobilier.</p>
+            <a href="#simulation" class="inline-block bg-brand-gold text-white px-10 py-4 rounded-lg font-bold text-lg hover:bg-yellow-600 transition shadow-lg transform hover:scale-105">
+                Commencer l'estimation gratuite
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-primary text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-1">
+                    <span class="text-2xl font-bold tracking-tight mb-4 block">Host<span class="text-brand-gold">flow</span>.</span>
+                    <p class="text-gray-400 text-sm mb-6">La conciergerie nouvelle génération qui valorise votre patrimoine immobilier.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition transform hover:scale-110"><i class="ph-fill ph-instagram-logo text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition transform hover:scale-110"><i class="ph-fill ph-linkedin-logo text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition transform hover:scale-110"><i class="ph-fill ph-facebook-logo text-xl"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-6 text-brand-gold">Services</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#solution" class="hover:text-white transition">Gestion Complète</a></li>
+                        <li><a href="#solution" class="hover:text-white transition">Optimisation Revenus</a></li>
+                        <li><a href="#design" class="hover:text-white transition">Design d'intérieur</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-6 text-brand-gold">Entreprise</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">À Propos</a></li>
+                        <li><a href="#" class="hover:text-white transition">Carrières</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog & Ressources</a></li>
+                        <li><a href="#" class="hover:text-white transition">Mentions Légales</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-6 text-brand-gold">Contact</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex items-start gap-3"><i class="ph-bold ph-map-pin mt-1"></i> 10 Rue de la Paix, 75002 Paris</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-phone"></i> +33 1 23 45 67 89</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-envelope"></i> hello@hostflow.com</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2025 Hostflow Conciergerie. Tous droits réservés.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">Confidentialité</a>
+                    <a href="#" class="hover:text-white transition">CGV</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll-to-Top Button -->
+    <button id="scrollToTopBtn" class="fixed bottom-6 right-6 z-50 p-3 bg-brand-dark text-white rounded-full shadow-xl opacity-0 transition-opacity duration-300 hover:bg-slate-700 transform hover:scale-110" aria-label="Back to top">
+        <i class="ph ph-arrow-up text-xl"></i>
+    </button>
+    
+    <!-- MODAL SUCCESS (Hidden by default) -->
+    <div id="success-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center shadow-2xl transform transition-all scale-100 animate-slide-up">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600">
+                <i class="ph-fill ph-check-circle text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-brand-dark mb-2">Demande reçue !</h3>
+            <p class="text-slate-600 mb-6">Merci. Nos algorithmes analysent votre adresse. Un expert Hostflow va vous contacter sous 24h avec votre étude de rentabilité.</p>
+            <button onclick="closeModal()" class="w-full bg-brand-dark text-white font-bold py-3 rounded-lg hover:bg-slate-800 transition">
+                Retour au site
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Toggle Mobile Menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when link is clicked
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Toggle FAQ Accordion
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            // Ferme tous les autres éléments FAQ
+            document.querySelectorAll('#faq .overflow-hidden').forEach(item => {
+                const otherButton = item.querySelector('button');
+                const otherContent = otherButton.nextElementSibling;
+                const otherIcon = otherButton.querySelector('i');
+                if (otherContent !== content && !otherContent.classList.contains('hidden')) {
+                    otherContent.classList.add('hidden');
+                    otherIcon.classList.remove('ph-minus');
+                    otherIcon.classList.add('ph-plus');
+                }
+            });
+
+            // Ouvre ou ferme l'élément actuel
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.remove('ph-plus');
+                icon.classList.add('ph-minus');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('ph-minus');
+                icon.classList.add('ph-plus');
+            }
+        }
+
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-animate').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Counter animation
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-target'));
+            const increment = target / 50;
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 30);
+        }
+
+        // Trigger counters when section is visible
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.counter').forEach(counter => {
+                        animateCounter(counter);
+                    });
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.bg-brand-dark');
+        if (statsSection) counterObserver.observe(statsSection);
+
+        // --- GESTION DU FORMULAIRE VIA FORMSPREE ---
+        const FORMSPREE_ENDPOINT = "https://formspree.io/f/movzdbrb"; 
+
+        async function handleSimulation(e) {
+            e.preventDefault();
+            const form = e.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            const originalText = btnText.innerText;
+            
+            // État de chargement (Loading UI)
+            btnText.innerText = "Envoi sécurisé...";
+            btnIcon.classList.remove('ph-arrow-right');
+            btnIcon.classList.add('ph-spinner', 'animate-spin');
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            submitBtn.disabled = true;
+            
+            // Préparation des données
+            const data = new FormData(form);
+            
+            // Envoi réel vers Formspree via AJAX (fetch)
+            try {
+                const response = await fetch(FORMSPREE_ENDPOINT, {
+                    method: 'POST',
+                    body: data,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    showSuccess();
+                    form.reset();
+                } else {
+                    alert("Une erreur s'est produite. Veuillez réessayer.");
+                }
+            } catch (error) {
+                alert("Erreur de connexion. Veuillez réessayer.");
+            } finally {
+                resetButton(submitBtn, btnText, btnIcon, originalText);
+            }
+        }
+
+        function showSuccess() {
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        function resetButton(btn, textSpan, iconSpan, originalText) {
+            textSpan.innerText = originalText;
+            iconSpan.classList.remove('ph-spinner', 'animate-spin');
+            iconSpan.classList.add('ph-arrow-right');
+            btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            btn.disabled = false;
+        }
+
+        function closeModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-md');
+                nav.classList.add('bg-white/95');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+
+        // --- SCROLL-TO-TOP LOGIC ---
+        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+        
+        // Afficher/Cacher le bouton au défilement
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollToTopBtn.classList.add('opacity-100');
+                scrollToTopBtn.classList.remove('opacity-0');
+            } else {
+                scrollToTopBtn.classList.add('opacity-0');
+                scrollToTopBtn.classList.remove('opacity-100');
+            }
+        });
+
+        // Action de défilement au clic
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
